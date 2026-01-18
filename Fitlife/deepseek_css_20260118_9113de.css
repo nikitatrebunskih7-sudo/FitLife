@@ -1,0 +1,150 @@
+/* Стили приложения */
+:root {
+    --primary: #4361ee;
+    --primary-dark: #3a56d4;
+    --light: #f8f9fa;
+    --dark: #212529;
+    --card: #ffffff;
+    --shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.dark-theme {
+    --light: #121212;
+    --dark: #e0e0e0;
+    --card: #1e1e1e;
+    --shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+body {
+    background-color: var(--light);
+    color: var(--dark);
+    transition: all 0.3s;
+}
+
+/* Навигация приложения */
+.app-nav {
+    background-color: var(--card);
+    box-shadow: var(--shadow);
+    padding: 1rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.app-nav .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Кнопка темы */
+.theme-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Экран приложения */
+.screen {
+    display: none;
+    animation: fadeIn 0.5s ease;
+}
+
+.screen.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Карточка приложения */
+.app-card {
+    background-color: var(--card);
+    border-radius: 15px;
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    margin: 2rem 0;
+}
+
+/* Кнопки приложения */
+.app-btn {
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.app-btn:hover {
+    background-color: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+/* Сетка выбора */
+.options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin: 2rem 0;
+}
+
+.option {
+    background-color: var(--card);
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    padding: 1.5rem;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.3s;
+}
+
+.option:hover {
+    border-color: var(--primary);
+    transform: translateY(-5px);
+}
+
+/* Предупреждение */
+.warning {
+    background-color: #fff3cd;
+    border: 1px solid #ffc107;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 1rem 0;
+    color: #856404;
+}
+
+.dark-theme .warning {
+    background-color: #332701;
+    color: #ffc107;
+}
+
+/* План тренировок */
+.workout-plan {
+    background-color: var(--card);
+    border-radius: 15px;
+    padding: 2rem;
+    margin: 2rem 0;
+    border-left: 5px solid var(--primary);
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .options-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .app-card {
+        padding: 1.5rem;
+    }
+}

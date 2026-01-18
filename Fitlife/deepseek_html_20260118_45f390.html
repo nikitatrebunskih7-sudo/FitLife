@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitlife - Приложение</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --bg: #f5f7fa;
+            --text: #333;
+            --card: white;
+        }
+        .dark { --bg: #1a1a2e; --text: #f1f1f1; --card: #16213e; }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: var(--bg); color: var(--text); transition: all 0.3s; }
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        h1 { color: var(--primary); }
+        .theme-btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+        
+        .screen { display: none; }
+        .active { display: block; }
+        
+        .card { background: var(--card); padding: 2rem; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+        .btn { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 5px; cursor: pointer; font-size: 16px; margin: 10px; }
+        
+        .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin: 2rem 0; }
+        .option { background: var(--card); border: 2px solid #ddd; padding: 1rem; border-radius: 8px; cursor: pointer; text-align: center; }
+        .option:hover { border-color: var(--primary); }
+        
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="light">
+    <div class="container">
+        <header>
+            <h1>🏋️ Fitlife</h1>
+            <button class="theme-btn" onclick="toggleTheme()">Тёмная тема</button>
+        </header>
+        
+        <div id="mainMenu" class="screen active">
+            <div class="card">
+                <h2>Добро пожаловать!</h2>
+                <p>Создадим вашу идеальную программу тренировок.</p>
+                <button class="btn" onclick="showScreen('levelSelection')">Начать</button>
+            </div>
+        </div>
+        
+        <div id="levelSelection" class="screen">
+            <div class="card">
+                <h2>Выберите уровень</h2>
+                <div class="options-grid">
+                    <div class="option" onclick="selectLevel('beginner')">
+                        <h3>👨‍🎓 Новичок</h3>
+                        <p>0-1 год тренировок</p>
+                    </div>
+                    <div class="option" onclick="selectLevel('advanced')">
+                        <h3>💪 Опытный</h3>
+                        <p>1+ год тренировок</p>
+                    </div>
+                </div>
+                <button class="btn" onclick="showScreen('mainMenu')">Назад</button>
+            </div>
+        </div>
+        
+        <div id="daySelection" class="screen">
+            <div class="card">
+                <h2 id="dayTitle">Выберите дни тренировок</h2>
+                <div class="options-grid" id="daysGrid"></div>
+                <div id="warning" class="hidden" style="background: #fff3cd; padding: 1rem; border-radius: 5px; margin: 1rem 0;">
+                    <p><strong>⚠️ Внимание!</strong> 4+ тренировок в неделю только для опытных атлетов.</p>
+                </div>
+                <button class="btn" onclick="showScreen('levelSelection')">Назад</button>
+            </div>
+        </div>
+        
+        <div id="workoutPlan" class="screen">
+            <div class="card">
+                <h2 id="planTitle">Ваша программа</h2>
+                <div id="planContent"></div>
+                <button class="btn" onclick="showScreen('daySelection')">Изменить</button>
+                <button class="btn" onclick="printPlan()">🖨️ Распечатать</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let state = { level: null, days: null };
+        
+        function toggleTheme() {
+            document.body.classList.toggle('dark');
+            document.body.classList.toggle('light');
+        }
+        
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+        
+        function selectLevel(level) {
+            state.level = level;
+            document.getElementById('dayTitle').textContent = 
+                `Выберите дни тренировок (${level === 'beginner' ? 'Рекомендуем 2-3 дня' : 'Рекомендуем 4-5 дней'})`;
+            
+            const daysGrid = document.getElementById('daysGrid');
+            daysGrid.innerHTML = '';
+            const maxDays = level === 'beginner' ? 4 : 6;
+            
+            for (let i = 1; i <= maxDays; i++) {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.innerHTML = `<h3>${i} ${i === 1 ? 'день' : i < 5 ? 'дня' : 'дней'}</h3><p>в неделю</p>`;
+                div.onclick = () => selectDays(i);
+                daysGrid.appendChild(div);
+            }
+            
+            showScreen('daySelection');
+        }
+        
+        function selectDays(days) {
+            state.days = days;
+            
+            if (state.level === 'beginner' && days >= 4) {
+                document.getElementById('warning').classList.remove('hidden');
+                if (!confirm('⚠️ Вы новичок и выбрали 4+ тренировок. Это может быть вредно. Продолжить?')) {
+                    return;
+                }
+            }
+            
+            generatePlan();
+        }
+        
+        function generatePlan() {
+            const plans = {
+                beginner: {
+                    2: { title: "Базовая программа (2 дня)", content: "<p>Пн: Грудь+Спина<br>Чт: Ноги+Плечи</p>" },
+                    3: { title: "Оптимальная программа (3 дня)", content: "<p>Пн: Грудь+Спина<br>Ср: Ноги<br>Пт: Плечи+Руки</p>" },
+                    4: { title: "Верх/Низ сплит (4 дня)", content: "<p>Пн: Верх (тяж)<br>Вт: Низ (тяж)<br>Чт: Верх (лег)<br>Пт: Низ (лег)</p>" }
+                },
+                advanced: {
+                    4: { title: "PPL сплит (4 дня)", content: "<p>Пн: Жимовые<br>Вт: Тяговые<br>Чт: Ноги<br>Сб: Кардио</p>" },
+                    5: { title: "Бро сплит (5 дней)", content: "<p>Пн: Ноги<br>Вт: Грудь<br>Ср: Спина<br>Чт: Плечи<br>Пт: Руки</p>" },
+                    6: { title: "Интенсивный PPL (6 дней)", content: "<p>Пн: Жим тяжело<br>Вт: Тяги тяжело<br>Ср: Ноги тяжело<br>Чт: Жим легко<br>Пт: Тяги легко<br>Сб: Ноги легко</p>" }
+                }
+            };
+            
+            const plan = plans[state.level][state.days] || plans[state.level][state.level === 'beginner' ? 3 : 5];
+            
+            document.getElementById('planTitle').textContent = plan.title;
+            document.getElementById('planContent').innerHTML = `
+                <p><strong>Уровень:</strong> ${state.level === 'beginner' ? 'Новичок' : 'Опытный'}</p>
+                <p><strong>Тренировок в неделю:</strong> ${state.days}</p>
+                <div style="margin: 1rem 0;">${plan.content}</div>
+                <p><strong>Советы:</strong> ${state.level === 'beginner' ? 'Сосредоточьтесь на технике' : 'Работайте с прогрессией нагрузок'}</p>
+            `;
+            
+            showScreen('workoutPlan');
+        }
+        
+        function printPlan() {
+            window.print();
+        }
+        
+        // Загрузка из URL параметров
+        const urlParams = new URLSearchParams(window.location.search);
+        const level = urlParams.get('level');
+        if (level === 'beginner' || level === 'advanced') {
+            selectLevel(level);
+        }
+    </script>
+</body>
+</html>
